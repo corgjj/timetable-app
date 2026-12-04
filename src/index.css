@@ -1,0 +1,58 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --animate-pop: pop 160ms ease-out;
+  --animate-flash: flash 1.2s ease-in-out 2;
+
+  @keyframes pop {
+    from { opacity: 0; transform: scale(0.96); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  @keyframes flash {
+    0%, 100% { filter: none; }
+    50% { filter: brightness(0.94); }
+  }
+}
+
+html,
+body {
+  height: 100%;
+  background: #e9edf2;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior-y: none;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  color: #111827;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Full-bleed on phones; framed column on larger screens. */
+@media (max-width: 430px) {
+  html,
+  body {
+    background: #ffffff;
+  }
+}
+
+button {
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* iOS: keep native time/date inputs aligned with our styling. */
+input[type='time'],
+input[type='date'] {
+  -webkit-appearance: none;
+  appearance: none;
+  min-height: 44px;
+}
+input[type='time']::-webkit-date-and-time-value,
+input[type='date']::-webkit-date-and-time-value {
+  text-align: center;
+}
