@@ -3,12 +3,6 @@ import type { TimetableData } from '../types';
 import { buildDefaultData, normalizeData } from '../lib/schedule';
 
 const DATA_KEY = 'timetable-data-v1';
-const PREFS_KEY = 'timetable-prefs-v1';
-
-export interface Prefs {
-  showFreePeriods: boolean;
-}
-const DEFAULT_PREFS: Prefs = { showFreePeriods: true };
 
 function loadData(): TimetableData {
   try {
@@ -20,20 +14,9 @@ function loadData(): TimetableData {
   return buildDefaultData();
 }
 
-function loadPrefs(): Prefs {
-  try {
-    const raw = localStorage.getItem(PREFS_KEY);
-    if (raw) return { ...DEFAULT_PREFS, ...(JSON.parse(raw) as Partial<Prefs>) };
-  } catch {
-    /* ignore */
-  }
-  return DEFAULT_PREFS;
-}
-
-/** Timetable data + UI prefs, auto-saved to localStorage on every change. */
+/** Timetable data, auto-saved to localStorage on every change. */
 export function useTimetable() {
   const [data, setData] = useState<TimetableData>(loadData);
-  const [prefs, setPrefs] = useState<Prefs>(loadPrefs);
 
   useEffect(() => {
     try {
@@ -42,14 +25,6 @@ export function useTimetable() {
       console.warn('Could not save timetable.', err);
     }
   }, [data]);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
-    } catch {
-      /* ignore */
-    }
-  }, [prefs]);
 
   const resetToDefault = useCallback(() => setData(buildDefaultData()), []);
 
@@ -77,5 +52,5 @@ export function useTimetable() {
     setData(normalizeData(parsed));
   }, []);
 
-  return { data, setData, prefs, setPrefs, resetToDefault, exportJson, importJson };
+  return { data, setData, resetToDefault, exportJson, importJson };
 }

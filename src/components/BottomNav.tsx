@@ -1,7 +1,7 @@
 import { Inbox, Search } from 'lucide-react';
 import type { ReactNode } from 'react';
 
-export type NavTab = 'home' | 'search';
+export type NavTab = 'home' | 'search' | 'edit';
 
 interface Props {
   active: NavTab;
@@ -49,7 +49,7 @@ export function BottomNav({ active, inboxCount, onHome, onSearch, onQuickAdd, on
         <NavItem label="Search" active={active === 'search'} onClick={onSearch}>
           <Search className="h-[26px] w-[26px]" strokeWidth={3} />
         </NavItem>
-        <NavItem label="Quick Add" onClick={onQuickAdd}>
+        <NavItem label="Quick Add" active={active === 'edit'} onClick={onQuickAdd}>
           <span className="flex h-[26px] w-[26px] items-center justify-center rounded-full bg-[#111827] text-white">
             <svg viewBox="0 0 24 24" className="h-[16px] w-[16px]" stroke="currentColor" strokeWidth={3} strokeLinecap="round">
               <path d="M12 5v14M5 12h14" />

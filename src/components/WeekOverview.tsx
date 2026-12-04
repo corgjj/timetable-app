@@ -1,5 +1,5 @@
 import { School } from 'lucide-react';
-import type { ResolvedEntry, TimetableData } from '../types';
+import type { TimetableData } from '../types';
 import { WEEKDAY_SHORT, isSameDay, toKey, weekDates, weekdayOf } from '../lib/date';
 import { PERIODS, resolveDay } from '../lib/schedule';
 import { THEMES } from '../lib/theme';
@@ -10,11 +10,10 @@ interface Props {
   selected: Date;
   today: Date;
   onOpenDay: (d: Date) => void;
-  onEdit: (d: Date, item: ResolvedEntry) => void;
 }
 
 /** "Calendar" tab: the whole selected week at a glance (Mon–Fri, plus weekend days that have classes). */
-export function WeekOverview({ data, selected, today, onOpenDay, onEdit }: Props) {
+export function WeekOverview({ data, selected, today, onOpenDay }: Props) {
   const days = weekDates(selected)
     .map((d) => ({ date: d, items: resolveDay(data, toKey(d)) }))
     .filter(({ date, items }, i) => i < 5 || items.length > 0 || isSameDay(date, selected));
@@ -69,7 +68,7 @@ export function WeekOverview({ data, selected, today, onOpenDay, onEdit }: Props
                       <button
                         key={it.entry.id}
                         type="button"
-                        onClick={() => onEdit(date, it)}
+                        onClick={() => onOpenDay(date)}
                         className="relative min-h-[44px] rounded-lg border px-1.5 py-1 text-left active:scale-[0.98]"
                         style={{ backgroundColor: t.bg, borderColor: t.border }}
                       >
@@ -89,7 +88,7 @@ export function WeekOverview({ data, selected, today, onOpenDay, onEdit }: Props
           </div>
         ))}
       </div>
-      <p className="px-4 py-3 text-center text-[12px] text-[#9CA3AF]">Tap a class to edit · tap a date to open that day</p>
+      <p className="px-4 py-3 text-center text-[12px] text-[#9CA3AF]">Tap a day to open it · edit classes with Quick Add (+)</p>
     </div>
   );
 }

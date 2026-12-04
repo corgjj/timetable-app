@@ -1,13 +1,11 @@
-import { BellRing, Download, Eye, EyeOff, RotateCcw, Smartphone, Upload } from 'lucide-react';
+import { BellRing, Download, RotateCcw, Smartphone, Upload } from 'lucide-react';
 import { useEffect } from 'react';
 import type { ReactNode } from 'react';
 
 interface Props {
   open: boolean;
-  showFreePeriods: boolean;
   onClose: () => void;
   onBellSchedule: () => void;
-  onToggleFree: () => void;
   onExport: () => void;
   onImport: () => void;
   onReset: () => void;
@@ -29,7 +27,7 @@ function Item({ icon, label, danger, onClick }: { icon: ReactNode; label: string
 }
 
 /** The ⋮ dropdown in the header. */
-export function MenuPopover({ open, showFreePeriods, onClose, onBellSchedule, onToggleFree, onExport, onImport, onReset, onInstallHelp }: Props) {
+export function MenuPopover({ open, onClose, onBellSchedule, onExport, onImport, onReset, onInstallHelp }: Props) {
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
@@ -53,11 +51,6 @@ export function MenuPopover({ open, showFreePeriods, onClose, onBellSchedule, on
           className="animate-pop absolute right-3 top-[calc(env(safe-area-inset-top)+54px)] w-[250px] origin-top-right overflow-hidden rounded-2xl bg-white py-1.5 shadow-[0_12px_40px_rgba(17,24,39,0.22)] ring-1 ring-black/5"
         >
           <Item icon={<BellRing className={iconCls} />} label="Edit Bell Schedule" onClick={run(onBellSchedule)} />
-          <Item
-            icon={showFreePeriods ? <EyeOff className={iconCls} /> : <Eye className={iconCls} />}
-            label={showFreePeriods ? 'Hide free periods' : 'Show free periods'}
-            onClick={run(onToggleFree)}
-          />
           <div className="my-1 border-t border-[#EEF0F3]" />
           <Item icon={<Download className={iconCls} />} label="Export JSON" onClick={run(onExport)} />
           <Item icon={<Upload className={iconCls} />} label="Import JSON" onClick={run(onImport)} />

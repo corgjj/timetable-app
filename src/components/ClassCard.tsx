@@ -1,4 +1,4 @@
-import { CalendarClock, Plus, School } from 'lucide-react';
+import { CalendarClock, School } from 'lucide-react';
 import type { PeriodId, ResolvedEntry } from '../types';
 import { THEMES } from '../lib/theme';
 import { formatRange } from '../lib/time';
@@ -30,10 +30,10 @@ export function TaskBadge({ count }: { count: number }) {
 interface CardProps {
   item: ResolvedEntry;
   highlighted?: boolean;
-  onClick: () => void;
 }
 
-export function ClassRow({ item, highlighted, onClick }: CardProps) {
+/** Read-only class card used on the main Timetables view. */
+export function ClassRow({ item, highlighted }: CardProps) {
   const { entry } = item;
   const theme = THEMES[entry.theme];
   const isHomeroom = entry.period === 'homeroom';
@@ -41,13 +41,11 @@ export function ClassRow({ item, highlighted, onClick }: CardProps) {
   return (
     <div className="flex items-stretch border-b border-[#E5E7EB]" data-entry-id={entry.id}>
       <PeriodGutter period={entry.period} />
-      <button
-        type="button"
-        onClick={onClick}
+      <div
         style={{ backgroundColor: theme.bg, borderColor: theme.border }}
-        className={`relative my-1.5 mr-3 min-w-0 flex-1 rounded-xl border px-4 text-left transition-[transform,box-shadow] active:scale-[0.99] ${
-          isHomeroom ? 'py-2.5' : 'py-3'
-        } ${highlighted ? 'animate-flash ring-2 ring-[#1870E8] ring-offset-1' : ''}`}
+        className={`relative my-1.5 mr-3 min-w-0 flex-1 rounded-xl border px-4 ${isHomeroom ? 'py-2.5' : 'py-3'} ${
+          highlighted ? 'animate-flash ring-2 ring-[#1870E8] ring-offset-1' : ''
+        }`}
       >
         {isHomeroom ? (
           <div className="flex items-center justify-between gap-2">
@@ -72,25 +70,7 @@ export function ClassRow({ item, highlighted, onClick }: CardProps) {
             {entry.teacher && <p className="mt-0.5 text-[14px] leading-[21px] text-[#374151]">{entry.teacher}</p>}
           </>
         )}
-      </button>
-    </div>
-  );
-}
-
-export function FreePeriodRow({ period, time, onClick }: { period: PeriodId; time: string; onClick: () => void }) {
-  return (
-    <div className="flex items-stretch border-b border-[#E5E7EB]">
-      <PeriodGutter period={period} />
-      <button
-        type="button"
-        onClick={onClick}
-        className="my-1.5 mr-3 flex min-w-0 flex-1 items-center justify-between rounded-xl border border-dashed border-[#D1D5DB] px-4 py-2.5 text-left active:bg-gray-50"
-      >
-        <span className="text-[14px] text-[#9CA3AF]">
-          <span className="font-medium text-[#6B7280]">{time}</span> · Free
-        </span>
-        <Plus className="h-[18px] w-[18px] text-[#9CA3AF]" />
-      </button>
+      </div>
     </div>
   );
 }

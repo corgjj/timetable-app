@@ -77,7 +77,11 @@ export function resolveDay(data: TimetableData, dateKey: string): ResolvedEntry[
     out.push({ entry, source: 'added', ...timeFor(entry, data.bellSchedule) });
   }
 
-  return out.sort((a, b) => {
+  return sortResolved(out);
+}
+
+function sortResolved(list: ResolvedEntry[]): ResolvedEntry[] {
+  return list.sort((a, b) => {
     const ah = a.entry.period === 'homeroom' ? 0 : 1;
     const bh = b.entry.period === 'homeroom' ? 0 : 1;
     return ah - bh || toMinutes(a.start) - toMinutes(b.start) || periodOrder(a.entry.period) - periodOrder(b.entry.period);
@@ -203,6 +207,56 @@ export function allWeeklyEntries(data: TimetableData): { day: Weekday; entry: Cl
   return WEEKDAYS.flatMap((day) =>
     data.weekly[day].map((entry) => ({ day, entry, time: timeFor(entry, data.bellSchedule) })),
   );
+}
+
+// ── Edit Timetable screen: work on either the weekly template or one date ──
+
+export type EditContext = { mode: 'weekly'; day: Weekday } | { mode: 'date'; dateKey: string };
+
+/** The classes the Edit Timetable screen shows for a context. */
+export function contextItems(data: TimetableData, ctx: EditContext): ResolvedEntry[] {
+  if (ctx.mode === 'date') return resolveDay(data, ctx.dateKey);
+  return sortResolved(
+    data.weekly[ctx.day].map((entry) => ({ entry, source: 'weekly' as const, ...timeFor(entry, data.bellSchedule) })),
+  );
+}
+
+/** Add or update a class in the weekly template, or for one date only. */
+export function saveInContext(data: TimetableData, ctx: EditContext, original: ResolvedEntry | null, entry: ClassEntry): TimetableData {
+  if (ctx.mode === 'date') return saveEntry(data, ctx.dateKey, original, entry, 'date');
+  const next = cloneData(data);
+  const list = next.weekly[ctx.day];
+  const i = list.findIndex((e) => e.id === entry.id);
+  if (i >= 0) list[i] = structuredClone(entry);
+  else list.push(structuredClone(entry));
+  return next;
+}
+
+export function deleteInContext(data: TimetableData, ctx: EditContext, original: ResolvedEntry): TimetableData {
+  if (ctx.mode === 'date') return deleteEntry(data, ctx.dateKey, original, 'date');
+  const next = cloneData(data);
+  removeWeeklyId(next, original.entry.id);
+  return pruneOverrides(next);
+}
+
+/**
+ * Move a class to another period. Any class already in that period swaps into
+ * the old one. Moved classes follow the bell time of their new period.
+ */
+export function moveInContext(data: TimetableData, ctx: EditContext, item: ResolvedEntry, target: PeriodId): TimetableData {
+  const from = item.entry.period;
+  if (from === target) return data;
+  const occupants = contextItems(data, ctx).filter((i) => i.entry.period === target && i.entry.id !== item.entry.id);
+  let next = saveInContext(data, ctx, item, { ...item.entry, period: target, customTime: null });
+  for (const o of occupants) next = saveInContext(next, ctx, o, { ...o.entry, period: from, customTime: null });
+  return next;
+}
+
+/** Drop every one-date change on a date so it matches the weekly schedule again. */
+export function clearDateOverride(data: TimetableData, dateKey: string): TimetableData {
+  const next = cloneData(data);
+  delete next.overrides[dateKey];
+  return next;
 }
 
 // ── Import validation ───────────────────────────────────────────────────────

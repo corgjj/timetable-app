@@ -1,40 +1,32 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { ClassEntry, EditScope, PeriodId, ResolvedEntry, Weekday } from './types';
+import type { Weekday } from './types';
 import { useTimetable } from './hooks/useTimetable';
-import { WEEKDAYS, WEEKDAY_LONG, addDays, formatShortDate, fromKey, isSameDay, startOfDay, startOfWeek, toKey, weekDates, weekdayOf } from './lib/date';
-import { PERIODS, deleteEntry, duplicateEntry, resolveDay, saveEntry, updateBellSchedule, type DuplicateTarget } from './lib/schedule';
+import { WEEKDAYS, addDays, isSameDay, startOfDay, startOfWeek, toKey, weekDates } from './lib/date';
+import { resolveDay, updateBellSchedule } from './lib/schedule';
 import { Header, type TopTab } from './components/Header';
 import { MonthCalendar } from './components/MonthCalendar';
 import { DayTimetable } from './components/DayTimetable';
 import { BottomNav } from './components/BottomNav';
-import { ClassEditorSheet } from './components/ClassEditorSheet';
+import { EditTimetableView } from './components/EditTimetableView';
 import { BellScheduleSheet } from './components/BellScheduleSheet';
 import { MenuPopover } from './components/MenuPopover';
 import { SearchView } from './components/SearchView';
 import { WeekOverview } from './components/WeekOverview';
 import { InboxSheet, InstallHelpSheet, type InboxItem } from './components/InfoSheets';
 
-interface EditorState {
-  open: boolean;
-  date: Date;
-  original: ResolvedEntry | null;
-  initialPeriod: PeriodId;
-}
-
 function monthOf(d: Date) {
   return new Date(d.getFullYear(), d.getMonth(), 1);
 }
 
 export default function App() {
-  const { data, setData, prefs, setPrefs, resetToDefault, exportJson, importJson } = useTimetable();
+  const { data, setData, resetToDefault, exportJson, importJson } = useTimetable();
 
   const [today, setToday] = useState(() => startOfDay(new Date()));
   const [selected, setSelected] = useState(today);
   const [viewMonth, setViewMonth] = useState(() => monthOf(today));
   const [expanded, setExpanded] = useState(true);
   const [topTab, setTopTab] = useState<TopTab>('timetables');
-  const [nav, setNav] = useState<'home' | 'search'>('home');
-  const [editor, setEditor] = useState<EditorState>({ open: false, date: today, original: null, initialPeriod: 1 });
+  const [nav, setNav] = useState<'home' | 'search' | 'edit'>('home');
   const [bellOpen, setBellOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [inboxOpen, setInboxOpen] = useState(false);
@@ -94,45 +86,6 @@ export default function App() {
     setViewMonth(monthOf(d));
   }, []);
 
-  const closeEditor = useCallback(() => setEditor((e) => ({ ...e, open: false })), []);
-
-  const openEditor = (date: Date, original: ResolvedEntry | null, initialPeriod: PeriodId = 1) =>
-    setEditor({ open: true, date, original, initialPeriod: original?.entry.period ?? initialPeriod });
-
-  const quickAdd = () => {
-    const used = new Set(dayItems.map((i) => i.entry.period));
-    const firstFree = PERIODS.find((p) => p !== 'homeroom' && !used.has(p)) ?? 1;
-    setNav('home');
-    openEditor(selected, null, firstFree);
-  };
-
-  const scopeLabel = (date: Date, scope: EditScope) =>
-    scope === 'all' ? `every ${WEEKDAY_LONG[weekdayOf(date)]}` : formatShortDate(date);
-
-  const handleSave = (entry: ClassEntry, scope: EditScope) => {
-    const key = toKey(editor.date);
-    setData((d) => saveEntry(d, key, editor.original, entry, scope));
-    setToast(`${editor.original ? 'Saved' : 'Added'} for ${scopeLabel(editor.date, scope)}`);
-    closeEditor();
-  };
-
-  const handleDelete = (scope: EditScope) => {
-    if (!editor.original) return;
-    const key = toKey(editor.date);
-    const original = editor.original;
-    setData((d) => deleteEntry(d, key, original, scope));
-    setToast(original.source === 'added' ? 'Deleted' : `Removed from ${scopeLabel(editor.date, scope)}`);
-    closeEditor();
-  };
-
-  const handleDuplicate = (entry: ClassEntry, target: DuplicateTarget) => {
-    setData((d) => duplicateEntry(d, entry, target));
-    setToast(
-      target.kind === 'weekday' ? `Copied to every ${WEEKDAY_LONG[target.day]}` : `Copied to ${formatShortDate(fromKey(target.dateKey))}`,
-    );
-    closeEditor();
-  };
-
   const handleImportFile = async (file: File | undefined) => {
     if (!file) return;
     try {
@@ -169,12 +122,23 @@ export default function App() {
     else select(today);
   };
 
-  const isWeekend = selected.getDay() === 0 || selected.getDay() === 6;
-
   return (
     <div className="mx-auto flex h-[100dvh] max-w-[430px] flex-col overflow-hidden bg-white shadow-lg">
       {nav === 'search' ? (
         <SearchView data={data} onBack={() => setNav('home')} onPick={pickFromSearch} />
+      ) : nav === 'edit' ? (
+        <EditTimetableView
+          data={data}
+          setData={setData}
+          initialDate={selected}
+          onDone={(date) => {
+            setNav('home');
+            setTopTab('timetables');
+            select(date);
+          }}
+          onOpenBell={() => setBellOpen(true)}
+          onToast={setToast}
+        />
       ) : (
         <>
           <Header
@@ -201,13 +165,8 @@ export default function App() {
           {topTab === 'timetables' ? (
             <DayTimetable
               items={dayItems}
-              bell={data.bellSchedule}
-              isWeekend={isWeekend}
-              showFreePeriods={prefs.showFreePeriods}
               highlightId={highlightId}
               dayKey={selectedKey}
-              onEdit={(item) => openEditor(selected, item)}
-              onAdd={(period) => openEditor(selected, null, period)}
               onSwipeDay={(delta) => select(addDays(selected, delta))}
             />
           ) : (
@@ -219,7 +178,6 @@ export default function App() {
                 select(d);
                 setTopTab('timetables');
               }}
-              onEdit={(d, item) => openEditor(d, item)}
             />
           )}
         </>
@@ -233,7 +191,7 @@ export default function App() {
           setTopTab('timetables');
         }}
         onSearch={() => setNav('search')}
-        onQuickAdd={quickAdd}
+        onQuickAdd={() => setNav('edit')}
         onInbox={() => setInboxOpen(true)}
         onMe={() => setMenuOpen(true)}
       />
@@ -246,26 +204,12 @@ export default function App() {
 
       <MenuPopover
         open={menuOpen}
-        showFreePeriods={prefs.showFreePeriods}
         onClose={() => setMenuOpen(false)}
         onBellSchedule={() => setBellOpen(true)}
-        onToggleFree={() => setPrefs((p) => ({ ...p, showFreePeriods: !p.showFreePeriods }))}
         onExport={exportJson}
         onImport={() => fileRef.current?.click()}
         onReset={handleReset}
         onInstallHelp={() => setInstallOpen(true)}
-      />
-
-      <ClassEditorSheet
-        open={editor.open}
-        date={editor.date}
-        original={editor.original}
-        initialPeriod={editor.initialPeriod}
-        data={data}
-        onClose={closeEditor}
-        onSave={handleSave}
-        onDelete={handleDelete}
-        onDuplicate={handleDuplicate}
       />
 
       <BellScheduleSheet

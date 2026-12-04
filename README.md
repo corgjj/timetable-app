@@ -13,13 +13,18 @@ npm run preview    # serve the production build (service worker on)
 
 ## Editing your timetable
 
+The main **Timetables** view is read-only, so scrolling never opens an editor. All editing happens in **Quick Add (+)**:
+
 | What | How |
 | --- | --- |
-| Edit a class | Tap any card to open the editor: subject, program, room, teacher, period, times, color, task badge. |
-| This week only, or every week | In the editor, choose **All Mondays** (the weekly template) or **Only Mon, Dec 7** (a change for that date only). |
-| Add a class | Tap **Quick Add (+)** or a dashed "Free" slot. |
-| Duplicate | In the editor, open **Duplicate to another day…** and pick a weekday (repeats every week) or a single date. |
-| Bell times | **⋮ → Edit Bell Schedule**. Every class that uses its period's bell time updates on every day. |
+| Open the editor | Tap **Quick Add (+)** in the bottom bar. It opens on the day selected in the calendar. Tap **Done** to go back. |
+| Pick the day | **Mon–Fri** tabs at the top. |
+| Every week, or one date | **Every Tue** edits the weekly schedule; **Only Tue, Dec 1** changes that date only (‹ › change the week). |
+| Add a class | Tap any dashed **+ Add Class** slot (Homeroom and Periods 1–8 are all listed). |
+| Edit or delete | Tap a class: subject, program, room, teacher, period, time, color, task badge, duplicate, delete. |
+| Switch periods | **▲ / ▼** next to a class moves it up or down one period. A class already there swaps places. |
+| Bell times | **Times** button (top left of the editor), or **⋮ → Edit Bell Schedule**. Updates every day at once. |
+| Undo date changes | In **Only …** mode, **Undo all changes for …** at the bottom restores the weekly schedule for that date. |
 | Search | **Search** tab: filter by subject, teacher or room. Tap a result to jump to that class. |
 | Week overview | **Calendar** tab: the whole week as a grid. |
 | Backup / restore | **⋮ → Export JSON / Import JSON / Reset to Default**. |

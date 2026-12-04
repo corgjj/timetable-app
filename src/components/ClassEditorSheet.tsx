@@ -20,6 +20,8 @@ interface Props {
   onSave: (entry: ClassEntry, scope: EditScope) => void;
   onDelete: (scope: EditScope) => void;
   onDuplicate: (entry: ClassEntry, target: DuplicateTarget) => void;
+  /** Lock where changes are saved (the Edit Timetable screen picks this itself). */
+  fixedScope?: EditScope;
 }
 
 const inputCls =
@@ -65,7 +67,7 @@ function Segmented<T extends string>({
   );
 }
 
-export function ClassEditorSheet({ open, date, original, initialPeriod, data, onClose, onSave, onDelete, onDuplicate }: Props) {
+export function ClassEditorSheet({ open, date, original, initialPeriod, data, onClose, onSave, onDelete, onDuplicate, fixedScope }: Props) {
   const weekday = weekdayOf(date);
   const [draft, setDraft] = useState<ClassEntry>(() => blankEntry(initialPeriod));
   const [useBell, setUseBell] = useState(true);
@@ -87,13 +89,13 @@ export function ClassEditorSheet({ open, date, original, initialPeriod, data, on
     setUseBell(!base.customTime);
     setCustomStart(base.customTime?.start ?? bell.start);
     setCustomEnd(base.customTime?.end ?? bell.end);
-    setScope(original && original.source !== 'weekly' ? 'date' : 'all');
+    setScope(fixedScope ?? (original && original.source !== 'weekly' ? 'date' : 'all'));
     setConfirmDelete(false);
     setDupOpen(false);
     setDupMode('weekday');
     setDupDay(WEEKDAYS[(WEEKDAYS.indexOf(weekday) + 1) % 5] ?? 'mon');
     setDupDate(toKey(date));
-  }, [open, original, initialPeriod]);
+  }, [open, original, initialPeriod, fixedScope]);
 
   const suggestions = useMemo(() => {
     const all = allWeeklyEntries(data).map((x) => x.entry);
@@ -194,7 +196,19 @@ export function ClassEditorSheet({ open, date, original, initialPeriod, data, on
       </div>
 
       {/* Scope */}
-      {isAddedOneOff ? (
+      {fixedScope ? (
+        <p className="mb-4 rounded-xl bg-[#EEF4FD] px-3.5 py-2.5 text-[14px] text-[#1E4F9C]">
+          {fixedScope === 'all' ? (
+            <>
+              Changes apply to <strong>every {dayName}</strong>
+            </>
+          ) : (
+            <>
+              Changes apply <strong>only to {formatShortDate(date)}</strong>
+            </>
+          )}
+        </p>
+      ) : isAddedOneOff ? (
         <div className="mb-4">
           <SectionLabel>Repeats</SectionLabel>
           <Segmented
