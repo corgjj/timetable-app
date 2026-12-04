@@ -41,7 +41,7 @@ function NavItem({ label, active, onClick, children }: { label: string; active?:
 
 export function BottomNav({ active, inboxCount, onHome, onSearch, onQuickAdd, onInbox, onMe }: Props) {
   return (
-    <nav className="shrink-0 bg-white px-2 pb-[max(env(safe-area-inset-bottom),8px)] pt-1.5 shadow-[0_-1px_0_#E5E7EB,0_-4px_12px_rgba(17,24,39,0.04)]">
+    <nav className="shrink-0 bg-white px-2 pb-[max(10px,env(safe-area-inset-bottom))] pt-1.5 shadow-[0_-1px_0_#E5E7EB,0_-4px_12px_rgba(17,24,39,0.04)]">
       <div className="flex items-center gap-1">
         <NavItem label="Home" active={active === 'home'} onClick={onHome}>
           <HomeGridIcon />

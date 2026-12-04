@@ -16,8 +16,17 @@
 }
 
 html,
-body {
+body,
+#root {
   height: 100%;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+html,
+body {
   background: #e9edf2;
   -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: 100%;
@@ -32,15 +41,27 @@ body {
 }
 
 /*
- * Phones: iOS tints the status-bar area from the page background, so it must be
- * the header blue (a white background caused a white/frosted band at the top).
- * The lower half stays white so nothing blue can ever show below the bottom nav.
+ * Full-screen layers (app shell, sheets, menu): pinned to the top and sized to
+ * the full screen. --app-height is only set by the iOS standalone fix in
+ * src/lib/iosViewport.ts; otherwise this is a plain 100% of the viewport.
+ */
+.full-height {
+  top: 0;
+  bottom: auto;
+  height: var(--app-height, 100%);
+}
+
+/*
+ * Phones: the page background is blue only in the top 120px (behind the status
+ * bar, which iOS tints from it) and white everywhere below, so blue can never
+ * show under the bottom nav. The white layer is oversized so it also covers
+ * any area iOS paints beyond the reported viewport.
  * The app shell is full-width here so no page background shows at the sides.
  */
 @media (max-width: 500px) {
   html,
   body {
-    background: #1870e8 linear-gradient(to bottom, #1870e8 0 50%, #ffffff 50% 100%) no-repeat fixed;
+    background: #1870e8 linear-gradient(to bottom, #1870e8 0 120px, #ffffff 120px 100%) no-repeat 0 0 / 100% 300%;
   }
   .app-shell {
     max-width: none;

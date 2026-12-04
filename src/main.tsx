@@ -1,7 +1,10 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
+import { installIosStandaloneHeightFix } from './lib/iosViewport';
 import './index.css';
+
+installIosStandaloneHeightFix();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

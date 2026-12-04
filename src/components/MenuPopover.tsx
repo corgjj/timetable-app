@@ -43,7 +43,7 @@ export function MenuPopover({ open, onClose, onBellSchedule, onExport, onImport,
   const iconCls = 'h-[20px] w-[20px]';
 
   return (
-    <div className="fixed inset-0 z-40 flex justify-center" onClick={onClose}>
+    <div className="full-height fixed inset-0 z-40 flex justify-center" onClick={onClose}>
       <div className="relative h-full w-full max-w-[430px]">
         <div
           role="menu"

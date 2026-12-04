@@ -123,7 +123,7 @@ export default function App() {
   };
 
   return (
-    <div className="app-shell fixed inset-0 mx-auto flex max-w-[430px] flex-col overflow-hidden bg-white shadow-lg">
+    <div className="app-shell full-height fixed inset-0 mx-auto flex max-w-[430px] flex-col overflow-hidden bg-white shadow-lg">
       {nav === 'search' ? (
         <SearchView data={data} onBack={() => setNav('home')} onPick={pickFromSearch} />
       ) : nav === 'edit' ? (

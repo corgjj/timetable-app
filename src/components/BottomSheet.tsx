@@ -36,7 +36,7 @@ export function BottomSheet({ open, title, onClose, children, footer }: Props) {
   if (!mounted) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-center" role="dialog" aria-modal="true" aria-label={title}>
+    <div className="full-height fixed inset-0 z-50 flex justify-center" role="dialog" aria-modal="true" aria-label={title}>
       <div className="relative h-full w-full max-w-[430px]">
         <div
           className={`absolute inset-0 bg-black/40 transition-opacity duration-250 ${visible ? 'opacity-100' : 'opacity-0'}`}
