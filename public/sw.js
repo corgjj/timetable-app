@@ -1,7 +1,7 @@
 // Simple offline cache for the installed app.
 // Pages: network-first (so updates show up), falling back to cache offline.
 // Static assets: cache-first (Vite gives them hashed filenames).
-const CACHE = 'timetables-v1';
+const CACHE = 'timetables-v2';
 const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/apple-touch-icon.png'];
 
 self.addEventListener('install', (event) => {
